@@ -3,6 +3,7 @@
 export("%>%")
 export(avial_custom_style)
 export(binw)
+export(combine.blocks)
 export(dnorm_ggplot)
 export(flatten.data.frame)
 export(freq_distribution)
@@ -53,6 +54,7 @@ importFrom(grDevices,
   nclass.Sturges,
   nclass.scott
 )
+importFrom(gtools,mixedsort)
 importFrom(httr2,
   req_headers,
   req_perform,

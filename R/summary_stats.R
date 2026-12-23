@@ -126,7 +126,7 @@ summary_quant <- function(data, group = NULL, trait,
 
   # Convert to long form
   long_data <-
-    tidyr::pivot_longer(data = data[, c(group, trait)],
+    tidyr::pivot_longer(data = data[, c(group, trait), drop = FALSE],
                         cols = dplyr::all_of(trait),
                         names_to = "Trait",
                         values_to = ".quant_value")
@@ -138,7 +138,7 @@ summary_quant <- function(data, group = NULL, trait,
                     dplyr::across(dplyr::all_of(group_vars)))
 
   out_long <-
-    summarise(.data = grouped_data,,
+    summarise(.data = grouped_data,
               count = sum(is.valid(.quant_value)),
               invalid.count = sum(!is.valid(.quant_value)),
               mean = {

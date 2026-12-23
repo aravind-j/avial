@@ -13,7 +13,9 @@ summary_quant(
   min.n.skew = 8,
   min.unique.skew = 8,
   min.n.kurt = 8,
-  min.unique.kurt = 5
+  min.unique.kurt = 5,
+  min.n.shapiro = 8,
+  min.unique.shapiro = 5
 )
 
 summary_qual(data, group = NULL, trait, out.format = c("long", "wide"))
@@ -49,6 +51,13 @@ computed kurtosis as a positive integer value of at least 2. Default is 5.
 Kurtosis is undefined when all values are identical (constant traits), so
 setting this to 1 gives \code{NaN} for the statistic and \code{NA} for the
 p-value, with a test error in \code{kurt.messages}.}
+
+\item{min.n.shapiro}{Minimum number of valid observations required for the
+Shapiro-Wilk test as a positive integer. Default is 8. The test itself
+accepts only 3 to 5000 observations.}
+
+\item{min.unique.shapiro}{Minimum number of unique valid observations
+required for the Shapiro-Wilk test as a positive integer. Default is 5.}
 }
 \value{
 A \code{tibble} data.frame with the summary statistics.

@@ -7,10 +7,22 @@
 #'   trait column should be of type \code{"numeric"} for quantitative traits and
 #'   of type \code{"factor"} for qualitative traits.
 #' @param out.format The output format.
-#' @param min.n.skew Minimum number of valid observations to computed skewness.
-#' @param min.unique.skew Minimum number of unique valid observations to computed skewness.
-#' @param min.n.kurt Minimum number of valid observations to computed kurtosis.
-#' @param min.unique.kurt Minimum number of unique valid observations to computed kurtosis.
+#' @param min.n.skew Minimum number of valid observations to computed skewness
+#'   as a positive integer value. D'Agostino's skewness test needs at least 8
+#'   observations (which is the default), so with a lower value the p-value can
+#'   be \code{NA}.
+#' @param min.unique.skew Minimum number of unique valid observations to
+#'   computed skewness as a positive integer value of at least 2. Default is 8.
+#'   Skewness is undefined when all values are identical (constant traits), so
+#'   setting this to 1 gives \code{NaN} for the statistic and \code{NA} for the
+#'   p-value, with a test error in \code{skew.messages}.
+#' @param min.n.kurt Minimum number of valid observations to computed kurtosis
+#'   as a positive integer value. Default is 8.
+#' @param min.unique.kurt Minimum number of unique valid observations to
+#'   computed kurtosis as a positive integer value of at least 2. Default is 5.
+#'   Kurtosis is undefined when all values are identical (constant traits), so
+#'   setting this to 1 gives \code{NaN} for the statistic and \code{NA} for the
+#'   p-value, with a test error in \code{kurt.messages}.
 #'
 #' @returns A \code{tibble} data.frame with the summary statistics.
 #'
@@ -101,6 +113,23 @@ summary_quant <- function(data, group = NULL, trait,
                  sep = ""))
     }
 
+    # check for reserved names in group columns
+    reserved <- c("Trait", ".quant_value",
+                  "count", "invalid.count", "mean", "min", "max", "sd", "se",
+                  "summary.messages",
+                  "skew", "skew.pvalue", "skew.messages",
+                  "kurt", "kurt.pvalue", "kurt.messages",
+                  "skew_stat", "skew_pvalue", "skew_message",
+                  "kurt_stat", "kurt_pvalue", "kurt_message")
+
+    clash <- intersect(group, reserved)
+
+    if (length(clash) > 0) {
+      stop('The following group column name(s) are reserved; ',
+           'please rename them:\n',
+           paste(clash, collapse = ", "))
+    }
+
     # check if group columns are of type factor
     fctgpcols <- unlist(lapply(data[, group, drop = FALSE],
                                function(x) FALSE %in% is.factor(x)))
@@ -112,8 +141,24 @@ summary_quant <- function(data, group = NULL, trait,
   }
 
   # Check thresholds
-  thresholds <- c(min.n.skew, min.unique.skew,
-                  min.n.kurt, min.unique.kurt)
+  thresholds <- list(min.n.skew = min.n.skew,
+                     min.unique.skew = min.unique.skew,
+                     min.n.kurt = min.n.kurt,
+                     min.unique.kurt = min.unique.kurt)
+
+  is_count <- function(x) {
+    is.numeric(x) && length(x) == 1L && is.finite(x) &&
+      x >= 1 && x == floor(x)
+  }
+
+  bad <- !vapply(thresholds, is_count, logical(1))
+
+  if (any(bad)) {
+    stop("The following threshold(s) should be a single positive integer: ",
+         paste(names(thresholds)[bad], collapse = ", "))
+  }
+
+  thresholds <- unlist(thresholds)
 
   if (any(!is.finite(thresholds)) ||
       any(thresholds < 1) ||
@@ -265,7 +310,7 @@ safe_test <- function(x, stat_name = c("skewness", "kurtosis"),
   reasons <- character(0)
 
   if (length(x) == 0L) {
-    reasons <- c(reasons, "Skewness is NA: no valid observations.")
+    reasons <- c(reasons, "Skewness and Kurtosis is NA: no valid observations.")
   }
 
   if (n < min_n) {
@@ -408,6 +453,19 @@ summary_qual <- function(data, group = NULL, trait,
                  '" not present in "data":\n',
                  paste(group[!(group %in% colnames(data))], collapse = ", "),
                  sep = ""))
+    }
+
+    # check for reserved names in group columns
+    reserved <- c("Trait", ".quanl_value",
+                  "count", "miss.count",
+                  "freq")
+
+    clash <- intersect(group, reserved)
+
+    if (length(clash) > 0) {
+      stop('The following group column name(s) are reserved; ',
+           'please rename them:\n',
+           paste(clash, collapse = ", "))
     }
 
     # check if group columns are of type factor

@@ -30,13 +30,25 @@ of type \code{"factor"} for qualitative traits.}
 
 \item{out.format}{The output format.}
 
-\item{min.n.skew}{Minimum number of valid observations to computed skewness.}
+\item{min.n.skew}{Minimum number of valid observations to computed skewness
+as a positive integer value. D'Agostino's skewness test needs at least 8
+observations (which is the default), so with a lower value the p-value can
+be \code{NA}.}
 
-\item{min.unique.skew}{Minimum number of unique valid observations to computed skewness.}
+\item{min.unique.skew}{Minimum number of unique valid observations to
+computed skewness as a positive integer value of at least 2. Default is 8.
+Skewness is undefined when all values are identical (constant traits), so
+setting this to 1 gives \code{NaN} for the statistic and \code{NA} for the
+p-value, with a test error in \code{skew.messages}.}
 
-\item{min.n.kurt}{Minimum number of valid observations to computed kurtosis.}
+\item{min.n.kurt}{Minimum number of valid observations to computed kurtosis
+as a positive integer value. Default is 8.}
 
-\item{min.unique.kurt}{Minimum number of unique valid observations to computed kurtosis.}
+\item{min.unique.kurt}{Minimum number of unique valid observations to
+computed kurtosis as a positive integer value of at least 2. Default is 5.
+Kurtosis is undefined when all values are identical (constant traits), so
+setting this to 1 gives \code{NaN} for the statistic and \code{NA} for the
+p-value, with a test error in \code{kurt.messages}.}
 }
 \value{
 A \code{tibble} data.frame with the summary statistics.

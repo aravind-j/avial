@@ -22,6 +22,7 @@ Imports: augmentedRCBD,
     magrittr,
     mathjaxr,
     moments,
+    nortest,
     patchwork,
     Rdpack,
     readr,
@@ -44,4 +45,4 @@ Language: en-GB
 Config/Needs/website: rmarkdown
 URL: https://github.com/aravind-j/avial, https://aravind-j.github.io/avial/
 BugReports: https://github.com/aravind-j/avial/issues
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

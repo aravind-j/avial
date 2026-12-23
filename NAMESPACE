@@ -67,6 +67,7 @@ importFrom(moments,
   agostino.test,
   anscombe.test
 )
+importFrom(nortest,ad.test)
 importFrom(patchwork,
   plot_spacer,
   wrap_plots
@@ -81,7 +82,8 @@ importFrom(stats,
   pt,
   ptukey,
   reorder,
-  sd
+  sd,
+  shapiro.test
 )
 importFrom(stringi,stri_replace_all_regex)
 importFrom(styler,

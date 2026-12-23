@@ -40,6 +40,8 @@
 #' @importFrom dplyr summarise n_distinct
 #' @importFrom tidyr pivot_longer
 #' @importFrom moments agostino.test anscombe.test
+#' @importFrom stats shapiro.test
+#' @importFrom nortest ad.test
 #' @importFrom tibble tibble
 #' @export
 #'

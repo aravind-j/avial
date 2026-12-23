@@ -357,8 +357,10 @@ safe_test <- function(x, stat_name = c("skewness", "kurtosis"),
     pvalue <- unname(pvalue)
   }
 
-  if (!length(messages)) {
-    messages <- NA
+  if (length(messages)) {
+    messages <- paste(messages, collapse = " ")
+  } else {
+    messages <- NA_character_
   }
 
   tibble::tibble(stat = stat,

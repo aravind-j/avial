@@ -87,16 +87,16 @@ summary_quant <- function(data, group = NULL, trait,
                   function(x) FALSE %in% (is.vector(x, mode = "integer") |
                                             is.vector(x, mode = "numeric"))))
   if (TRUE %in% inttrtcols) {
-    stop(paste('The following trait column(s) in "data" are",
-               " not of type numeric:\n',
+    stop(paste('The following trait column(s) in "data" are"',
+               '" not of type numeric:\n',
                paste(names(inttrtcols[inttrtcols]), collapse = ", ")))
   }
 
   if (!is.null(group)) {
     # check if group columns present in data
     if (FALSE %in% (group %in% colnames(data))) {
-      stop(paste('The following column(s) specified as group columns are",
-                 " not present in "data":\n',
+      stop(paste('The following column(s) specified as group columns are"',
+                 '" not present in "data":\n',
                  paste(group[!(group %in% colnames(data))], collapse = ", "),
                  sep = ""))
     }
@@ -105,8 +105,8 @@ summary_quant <- function(data, group = NULL, trait,
     fctgpcols <- unlist(lapply(data[, group, drop = FALSE],
                                function(x) FALSE %in% is.factor(x)))
     if (TRUE %in% fctgpcols) {
-      stop(paste('The following group column(s) in "data" are",
-                 "not of type factor:\n',
+      stop(paste('The following group column(s) in "data" are"',
+                 '"not of type factor:\n',
                  paste(names(fctgpcols[fctgpcols]), collapse = ", ")))
     }
   }
@@ -386,8 +386,8 @@ summary_qual <- function(data, group = NULL, trait,
 
   # check if trait columns present in data
   if (FALSE %in% (trait %in% colnames(data))) {
-    stop(paste('The following column(s) specified as trait columns are",
-               " not present in "data":\n',
+    stop(paste('The following column(s) specified as trait columns are"',
+               '" not present in "data":\n',
                paste(trait[!(trait %in% colnames(data))], collapse = ", "),
                sep = ""))
   }
@@ -396,16 +396,16 @@ summary_qual <- function(data, group = NULL, trait,
   fcttrtcols <- unlist(lapply(data[, trait, drop = FALSE],
                               function(x) FALSE %in% is.factor(x)))
   if (TRUE %in% fcttrtcols) {
-    stop(paste('The following trait column(s) in "data" are",
-               " not of type factor:\n',
+    stop(paste('The following trait column(s) in "data" are"',
+               '" not of type factor:\n',
                paste(names(fcttrtcols[fcttrtcols]), collapse = ", ")))
   }
 
   if (!is.null(group)) {
     # check if group columns present in data
     if (FALSE %in% (group %in% colnames(data))) {
-      stop(paste('The following column(s) specified as group columns are",
-                 " not present in "data":\n',
+      stop(paste('The following column(s) specified as group columns are"',
+                 '" not present in "data":\n',
                  paste(group[!(group %in% colnames(data))], collapse = ", "),
                  sep = ""))
     }
@@ -414,8 +414,8 @@ summary_qual <- function(data, group = NULL, trait,
     fctgpcols <- unlist(lapply(data[, group, drop = FALSE],
                                function(x) FALSE %in% is.factor(x)))
     if (TRUE %in% fctgpcols) {
-      stop(paste('The following group column(s) in "data" are",
-                 " not of type factor:\n',
+      stop(paste('The following group column(s) in "data" are"',
+                 '" not of type factor:\n',
                  paste(names(fctgpcols[fctgpcols]), collapse = ", ")))
     }
   }

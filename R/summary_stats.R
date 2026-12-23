@@ -83,7 +83,7 @@ summary_quant <- function(data, group = NULL, trait,
 
   # check if trait columns are of type numeric/integer
   inttrtcols <-
-    unlist(lapply(data[, trait],
+    unlist(lapply(data[, trait, drop = FALSE],
                   function(x) FALSE %in% (is.vector(x, mode = "integer") |
                                             is.vector(x, mode = "numeric"))))
   if (TRUE %in% inttrtcols) {
@@ -102,7 +102,7 @@ summary_quant <- function(data, group = NULL, trait,
     }
 
     # check if group columns are of type factor
-    fctgpcols <- unlist(lapply(data[, group],
+    fctgpcols <- unlist(lapply(data[, group, drop = FALSE],
                                function(x) FALSE %in% is.factor(x)))
     if (TRUE %in% fctgpcols) {
       stop(paste('The following group column(s) in "data" are",
@@ -391,7 +391,7 @@ summary_qual <- function(data, group = NULL, trait,
   }
 
   # check if trait columns are of type factor
-  fcttrtcols <- unlist(lapply(data[, trait],
+  fcttrtcols <- unlist(lapply(data[, trait, drop = FALSE],
                               function(x) FALSE %in% is.factor(x)))
   if (TRUE %in% fcttrtcols) {
     stop(paste('The following trait column(s) in "data" are",
@@ -409,7 +409,7 @@ summary_qual <- function(data, group = NULL, trait,
     }
 
     # check if group columns are of type factor
-    fctgpcols <- unlist(lapply(data[, group],
+    fctgpcols <- unlist(lapply(data[, group, drop = FALSE],
                                function(x) FALSE %in% is.factor(x)))
     if (TRUE %in% fctgpcols) {
       stop(paste('The following group column(s) in "data" are",

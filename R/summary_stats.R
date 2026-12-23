@@ -28,6 +28,11 @@
 #'   accepts only 3 to 5000 observations.
 #' @param min.unique.shapiro Minimum number of unique valid observations
 #'   required for the Shapiro-Wilk test as a positive integer. Default is 5.
+#' @param min.n.ad Minimum number of valid observations required for the
+#'   Anderson-Darling test as a positive integer. Default is 8. The test itself
+#'   needs at least 8 observations.
+#' @param min.unique.ad Minimum number of unique valid observations required for
+#'   the Anderson-Darling test as a positive integer. Default is 5.
 #'
 #' @returns A \code{tibble} data.frame with the summary statistics.
 #'
@@ -80,7 +85,9 @@ summary_quant <- function(data, group = NULL, trait,
                           min.n.kurt = 8,
                           min.unique.kurt = 5,
                           min.n.shapiro = 8,
-                          min.unique.shapiro = 5) {
+                          min.unique.shapiro = 5,
+                          min.n.ad = 8,
+                          min.unique.ad = 5) {
 
   # Check if data.frame
   if (!is.data.frame(data)) {
@@ -129,7 +136,9 @@ summary_quant <- function(data, group = NULL, trait,
                   "skew_stat", "skew_pvalue", "skew_message",
                   "kurt_stat", "kurt_pvalue", "kurt_message",
                   "shapiro.W", "shapiro.pvalue", "shapiro.messages",
-                  "shapiro_stat", "shapiro_pvalue", "shapiro_message")
+                  "shapiro_stat", "shapiro_pvalue", "shapiro_message",
+                  "ad.A", "ad.pvalue", "ad.messages",
+                  "ad_stat", "ad_pvalue", "ad_message")
 
     clash <- intersect(group, reserved)
 
@@ -155,7 +164,9 @@ summary_quant <- function(data, group = NULL, trait,
                      min.n.kurt = min.n.kurt,
                      min.unique.kurt = min.unique.kurt,
                      min.n.shapiro = min.n.shapiro,
-                     min.unique.shapiro = min.unique.shapiro)
+                     min.unique.shapiro = min.unique.shapiro,
+                     min.n.ad = min.n.ad,
+                     min.unique.ad = min.unique.ad)
 
   is_count <- function(x) {
     is.numeric(x) && length(x) == 1L && is.finite(x) &&
@@ -261,12 +272,16 @@ summary_quant <- function(data, group = NULL, trait,
                                   stat_name = "shapiro",
                                   min_n = min.n.shapiro,
                                   min_unique = min.unique.shapiro),
+              ad = safe_test(x = .quant_value[is.valid(.quant_value)],
+                             stat_name = "ad",
+                             min_n = min.n.ad,
+                             min_unique = min.unique.ad),
 
               .groups = "drop"
     )
 
   out_long <- tidyr::unnest_wider(out_long,
-                                  c(skew, kurt, shapiro),
+                                  c(skew, kurt, shapiro, ad),
                                   names_sep = "_")
 
   out_long <- dplyr::rename(out_long,
@@ -278,7 +293,10 @@ summary_quant <- function(data, group = NULL, trait,
                             kurt.messages = kurt_message,
                             shapiro.W = shapiro_stat,
                             shapiro.pvalue = shapiro_pvalue,
-                            shapiro.messages = shapiro_message)
+                            shapiro.messages = shapiro_message,
+                            ad.A = ad_stat,
+                            ad.pvalue = ad_pvalue,
+                            ad.messages = ad_message)
 
   if (out.format == "long") {
     return(out_long)
@@ -314,7 +332,8 @@ is.valid <- function(x, check.na = TRUE,
 }
 
 
-safe_test <- function(x, stat_name = c("skewness", "kurtosis", "shapiro"),
+safe_test <- function(x, stat_name = c("skewness", "kurtosis",
+                                       "shapiro", "ad"),
                       min_n = 8, min_unique = 3,
                       alternative = c("two.sided", "less", "greater")) {
 
@@ -358,7 +377,8 @@ safe_test <- function(x, stat_name = c("skewness", "kurtosis", "shapiro"),
     switch(stat_name,
            skewness = moments::skewness(x),
            kurtosis = moments::kurtosis(x),
-           shapiro = NA_real_) # W comes from the test result
+           shapiro = NA_real_,  # W comes from the test result
+           ad = NA_real_)       # A comes from the test result
 
   # Perform tests
   warnings <- character()
@@ -369,7 +389,8 @@ safe_test <- function(x, stat_name = c("skewness", "kurtosis", "shapiro"),
       switch(stat_name,
              skewness = moments::agostino.test(x, alternative = alternative),
              kurtosis = moments::anscombe.test(x, alternative = alternative),
-             shapiro = stats::shapiro.test(x)),
+             shapiro = stats::shapiro.test(x),
+             ad = nortest::ad.test(x)),
       warning = function(w) {
         warnings <<- c(warnings, conditionMessage(w))
         invokeRestart("muffleWarning")
@@ -380,6 +401,10 @@ safe_test <- function(x, stat_name = c("skewness", "kurtosis", "shapiro"),
       NULL
     }
   )
+
+  if (stat_name %in% c("shapiro", "ad")) {
+    stat <- unname(test_out$statistic)
+  }
 
   # If the test errors, both outputs are NA.
   if (!is.null(error_message)) {

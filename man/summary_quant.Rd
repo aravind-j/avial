@@ -15,7 +15,9 @@ summary_quant(
   min.n.kurt = 8,
   min.unique.kurt = 5,
   min.n.shapiro = 8,
-  min.unique.shapiro = 5
+  min.unique.shapiro = 5,
+  min.n.ad = 8,
+  min.unique.ad = 5
 )
 
 summary_qual(data, group = NULL, trait, out.format = c("long", "wide"))
@@ -58,6 +60,13 @@ accepts only 3 to 5000 observations.}
 
 \item{min.unique.shapiro}{Minimum number of unique valid observations
 required for the Shapiro-Wilk test as a positive integer. Default is 5.}
+
+\item{min.n.ad}{Minimum number of valid observations required for the
+Anderson-Darling test as a positive integer. Default is 8. The test itself
+needs at least 8 observations.}
+
+\item{min.unique.ad}{Minimum number of unique valid observations required for
+the Anderson-Darling test as a positive integer. Default is 5.}
 }
 \value{
 A \code{tibble} data.frame with the summary statistics.

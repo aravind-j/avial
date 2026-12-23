@@ -2,17 +2,18 @@
 % Please edit documentation in R/avial_custom_style.R
 \name{avial_custom_style}
 \alias{avial_custom_style}
-\title{Custom tidyverse style guide}
+\title{Custom \code{style} Style Guide}
 \usage{
 avial_custom_style()
 }
 \value{
 A styler style-guide object, i.e. a named list of transformer functions
-suitable for use with [styler::style_text()], [styler::style_file()],
-[styler::style_dir()], and related styler functions.
+suitable for use with \code{styler::style_text()},
+\code{styler::style_file()}, \code{styler::style_dir()}, and related styler
+functions.
 }
 \description{
-Creates a modified version of [styler::tidyverse_style()] with custom
+Creates a modified version of \code{styler::tidyverse_style()} with custom
 line-breaking and argument-packing rules.
 }
 \details{

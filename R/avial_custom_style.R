@@ -1,6 +1,6 @@
-#' Custom tidyverse style guide
+#' Custom \code{style} Style Guide
 #'
-#' Creates a modified version of [styler::tidyverse_style()] with custom
+#' Creates a modified version of \code{styler::tidyverse_style()} with custom
 #' line-breaking and argument-packing rules.
 #'
 #' This style guide retains the standard tidyverse spacing, indentation,
@@ -25,8 +25,9 @@
 #'
 #' @returns
 #' A styler style-guide object, i.e. a named list of transformer functions
-#' suitable for use with [styler::style_text()], [styler::style_file()],
-#' [styler::style_dir()], and related styler functions.
+#' suitable for use with \code{styler::style_text()},
+#' \code{styler::style_file()}, \code{styler::style_dir()}, and related styler
+#' functions.
 #'
 #' @importFrom dplyr lead
 #' @importFrom styler is_function_call tidyverse_style

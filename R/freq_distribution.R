@@ -342,9 +342,23 @@ freq_distribution <- function(data, trait,
            paste(highlights_missing, collapse = ", "))
     }
 
-    if (length(highlight.col) != 1) {
+    if (length(highlight.col) == 1) {
+      highlight.col <- rep(highlight.col, length(highlights))
+      names(highlight.col) <- highlights
+
+    } else {
       if (length(highlight.col) != length(highlights)) {
         stop('"highlights" and "highlight.col" are of unequal lengths.')
+      }
+
+      if (is.null(names(highlight.col))) {
+        names(highlight.col) <- highlights
+      } else {
+        if (!all(highlights %in% names(highlight.col))) {
+          stop('"highlight.col" must contain named colours for all genotypes in "highlights".')
+        }
+
+        highlight.col <- highlight.col[highlights]
       }
     }
   }
@@ -505,6 +519,12 @@ freq_distribution <- function(data, trait,
 
       }
     }
+
+    data_summ_highlights <-
+      mutate(data_summ_highlights,
+             genotype = factor(genotype, levels = highlights))
+    data_summ_highlights <- arrange(data_summ_highlights, genotype)
+
   }
 
   if (highlight.genotype.vline == TRUE) {

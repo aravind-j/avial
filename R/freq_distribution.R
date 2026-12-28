@@ -334,12 +334,12 @@ freq_distribution <- function(data, trait,
                  sep = ""))
     }
 
-    if (!any(highlights %in% data[, genotype])) {
-      highlights_missing <- highlights[!(highlights %in% data[, genotype])]
-      stop('The following genotypes specified in highlights ',
-           'are missing from ', genotype, ' column in "data".\n',
-           paste(highlights_missing, collapse = ", ")
-      )
+    highlights_missing <- setdiff(highlights, unique(data[[genotype]]))
+
+    if (length(highlights_missing) > 0) {
+      stop("The following genotypes specified in highlights are missing from ",
+           genotype, " column in data:\n",
+           paste(highlights_missing, collapse = ", "))
     }
 
     if (length(highlight.col) != 1) {
@@ -410,8 +410,8 @@ freq_distribution <- function(data, trait,
         #            fill = hist.col, colour = hist.border.col,
         #            na.rm = TRUE)  +
         geom_bar(show.legend = FALSE,
-                   fill = hist.col, colour = hist.border.col,
-                   na.rm = TRUE)  +
+                 fill = hist.col, colour = hist.border.col,
+                 na.rm = TRUE)  +
         scale_x_discrete(na.translate = FALSE)
     }
   }
@@ -482,15 +482,15 @@ freq_distribution <- function(data, trait,
                     sqrt(length(.data[[trait]]
                                 [!is.na(.data[[trait]])])))
     } else {
-     data_summ_highlights <-
+      data_summ_highlights <-
         data[data[, genotype] %in% highlights, ] %>%
         group_by(.data[[trait]], .data[[genotype]]) %>%
         summarise(count = sum(!is.na(.data[[trait]])), .groups = 'drop')
 
-     data_summ_highlights <- data.frame(data_summ_highlights)
+      data_summ_highlights <- data.frame(data_summ_highlights)
 
-     data_summ_highlights[, genotype] <-
-       as.factor(data_summ_highlights[, genotype])
+      data_summ_highlights[, genotype] <-
+        as.factor(data_summ_highlights[, genotype])
 
       if (any(duplicated(data_summ_highlights[, trait]))) {
 
@@ -562,9 +562,9 @@ freq_distribution <- function(data, trait,
       xrange <- c(layer_scales(outg_h)$x$range$range,
                   layer_scales(outg)$x$range$range)
       if (!is.factor(data[, trait])) {
-      outg_h <- outg_h + xlim(c(min(xrange), max(xrange)))
-      outg <- remove_scales(outg, scales = "x")
-      outg <- outg + xlim(c(min(xrange), max(xrange)))
+        outg_h <- outg_h + xlim(c(min(xrange), max(xrange)))
+        outg <- remove_scales(outg, scales = "x")
+        outg <- outg + xlim(c(min(xrange), max(xrange)))
       } else {
         xrange <- unique(xrange)
         xrange_ord_ind <- order(as.numeric(xrange))

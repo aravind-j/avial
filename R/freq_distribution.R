@@ -436,7 +436,7 @@ freq_distribution <- function(data, trait,
                       fun = dnorm_ggplot,
                       args = list(mean = mean(data[, trait], na.rm = TRUE),
                                   sd = sd(data[, trait], na.rm = TRUE),
-                                  n = length(data[, trait]),
+                                  n = sum(!is.na(data[[trait]])),
                                   bw = bw * bw.adjust),
                       linetype = normal.curve.linetype,
                       colour = normal.curve.col)
